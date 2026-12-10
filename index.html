@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Image Resizer — free, no tracking</title>
+<title>228 Zine · image resizer</title>
 <style>
   @font-face {
     font-family: 'Share Tech Mono';
@@ -45,8 +45,34 @@
 
   .wrap { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem; position: relative; z-index: 1; }
 
-  h1 { color: var(--pink); font-size: 22px; font-weight: normal; margin-bottom: 0.25rem; }
-  .intro { color: var(--dim); font-size: 13px; margin-bottom: 1.5rem; max-width: 68ch; }
+  h1 { color: var(--pink); font-size: 26px; font-weight: normal; letter-spacing: 1px; margin-bottom: 0; }
+  h1 .dim { color: var(--dim); }
+  h1 a.home { color: inherit; text-decoration: none; transition: color .15s; }
+  h1 a.home:hover, h1 a.home:focus-visible { color: var(--turq); text-decoration: underline; }
+  .tag { margin: 4px 0 22px; color: var(--dim); }
+  .tag b { color: var(--lime); font-weight: normal; }
+
+  .catch { font: inherit; background: none; border: none; padding: 0; color: var(--turq); text-decoration: underline; cursor: pointer; }
+  .catch:hover, .catch:focus-visible { color: var(--lime); }
+  #whyFree {
+    margin: auto; width: min(560px, calc(100% - 24px)); max-height: 88vh; overflow-y: auto;
+    background: #111; color: #e6e6e6; border: 1px solid var(--pink); padding: 20px 20px 18px;
+    font-size: 15px; line-height: 1.6;
+  }
+  #whyFree::backdrop { background: rgba(0, 0, 0, 0.75); }
+  #whyFree h2 { color: var(--pink); font-size: 18px; margin: 0; }
+  #whyFree .dlghead + p { margin-top: 10px; }
+  #whyFree h3 { color: var(--lime); font-size: 15px; font-weight: normal; margin: 16px 0 4px; }
+  #whyFree p, #whyFree li { margin-bottom: 8px; }
+  #whyFree ol { padding-left: 22px; }
+  #whyFree b { color: var(--turq); font-weight: normal; }
+  #whyFree .small { color: #aaa; font-size: 13px; }
+  #whyFree .dlghead { position: sticky; top: -20px; z-index: 1; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; margin: -20px 0 0; padding: 20px 0 8px; background: #111; border-bottom: 1px solid var(--border); }
+  #whyFree .x { flex: none; font-size: 16px; padding: 2px 10px; background: none; color: var(--turq); border: 1px solid var(--turq); cursor: pointer; font: inherit; }
+  #whyFree .x:hover { background: var(--turq); color: var(--bg); }
+  #whyFree .sign { color: var(--pink); margin-top: 14px; }
+  #whyFree .go { background: none; color: var(--lime); border: 1px solid var(--lime); padding: 6px 12px; cursor: pointer; font: inherit; }
+  #whyFree .go:hover { background: var(--lime); color: var(--bg); }
 
   .section-head { color: var(--lime); margin: 2rem 0 0.75rem; font-size: 13px; font-weight: normal; }
   .section-head::before { content: '--[ '; }
@@ -172,8 +198,32 @@
 <body>
 <div class="wrap">
 
-  <h1>image resizer</h1>
-  <p class="intro">Resize your images and strip hidden data (GPS, camera info). Everything runs in your browser — nothing is uploaded anywhere. Free, no tracking, no cookies.</p>
+  <h1>image resizer <span class="dim">// <a class="home" href="https://228zine.com/">228 zine</a></span></h1>
+  <p class="tag"><b>free</b> · no sign-up · no cookies · no tracking · your images never leave your device · <button type="button" class="catch" id="whyFreeOpen">Really free? What's the catch?</button></p>
+
+  <dialog id="whyFree" aria-labelledby="whyFreeTitle">
+    <div class="dlghead">
+      <h2 id="whyFreeTitle">Really free? What's the catch?</h2>
+      <button type="button" class="x" data-close aria-label="Close">&#x2715;</button>
+    </div>
+    <p>No catch. You know the saying "if it's free, you're the product"? Not here.</p>
+
+    <h3>Why it can be free</h3>
+    <p>It costs me nothing to run. The page is hosted for free on GitHub, and all the work happens on your own phone or computer, so there are no servers to pay for. I'm not making money from it: it's a gift to fellow artists, because shrinking images and stripping camera data shouldn't cost you anything.</p>
+
+    <h3>What happens to your pictures</h3>
+    <p>Nothing. They never leave your device. They're never uploaded, stored, or seen by anyone, me included. There are no accounts, cookies, ads or trackers.</p>
+    <p class="small">The one thing outside my control: like every website, GitHub's servers keep a basic note of visits, such as which page was loaded. I never see it, and it never includes your pictures.</p>
+
+    <h3>Don't take my word for it: check it yourself</h3>
+    <ol>
+      <li><b>The airplane mode test.</b> Open this page, then switch on airplane mode (or turn off your Wi-Fi) and use it. It still works with no internet at all, so nothing can be sent anywhere.</li>
+      <li><b>Read the code.</b> Everything that makes this page is public <a href="https://github.com/demonverse/ImageResizer">on GitHub</a>, and its licence means it has to stay open.</li>
+      <li><b>For the techy.</b> Open your browser's developer tools, go to the Network tab, and watch while a picture is processed. Nothing goes to any other website.</li>
+    </ol>
+    <p class="sign">&#x2665; Bunny · <a href="https://www.instagram.com/demon.bunny.x/">@demon.bunny.x</a></p>
+    <p><button type="button" class="go" data-close>got it</button></p>
+  </dialog>
 
   <div class="drop-zone" id="drop-zone">
     <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" multiple>
@@ -309,6 +359,13 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
+
+/* ---- "Really free?" dialog ---- */
+$('whyFreeOpen').addEventListener('click', () => $('whyFree').showModal());
+$('whyFree').addEventListener('click', e => {
+  if (e.target.hasAttribute('data-close')) $('whyFree').close();
+  if (e.target === $('whyFree')) $('whyFree').close();
+});
 
 /* ---- state ---- */
 let files = [];        // {file, img, origW, origH, origSize, resultBlob, resultUrl, name}
