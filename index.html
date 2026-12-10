@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Resizer — free, no tracking</title>
+<style>
+  @font-face {
+    font-family: 'Share Tech Mono';
+    src: url('https://fonts.gstatic.com/s/sharetechmono/v15/J7aHnp1uDWRBEqV98dVQztYldFc7pAsEIc3Xew.woff2') format('woff2');
+    font-display: swap;
+  }
+
+  :root {
+    --pink: #ff1f8f;
+    --lime: #c6ff1a;
+    --turq: #00f0e8;
+    --dim-pink: #a01a47;
+    --bg: #0a0a0a;
+    --fg: #c8c8c8;
+    --dim: #666;
+    --border: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: 'Share Tech Mono', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem; position: relative; z-index: 1; }
+
+  h1 { color: var(--pink); font-size: 22px; font-weight: normal; margin-bottom: 0.25rem; }
+  .intro { color: var(--dim); font-size: 13px; margin-bottom: 1.5rem; max-width: 68ch; }
+
+  .section-head { color: var(--lime); margin: 2rem 0 0.75rem; font-size: 13px; font-weight: normal; }
+  .section-head::before { content: '--[ '; }
+  .section-head::after  { content: ' ]'; }
+
+  .field { margin-bottom: 1rem; }
+  .field label, .label-text { display: block; font-size: 12px; color: var(--dim); margin-bottom: 0.25rem; }
+  .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+  input[type="number"], select {
+    background: #111;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 0.45rem 0.75rem;
+    outline: none;
+    width: 100%;
+  }
+  input[type="number"]:focus, select:focus { border-color: var(--turq); }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  select { cursor: pointer; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2rem; }
+  select option { background: #111; color: var(--fg); }
+
+  button {
+    background: var(--lime);
+    color: #000;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 0.45rem 1.1rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { background: #fff; }
+  button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--border); font-weight: normal; }
+  button.ghost:hover { border-color: var(--turq); color: var(--turq); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:disabled:hover { background: var(--lime); }
+  button:focus-visible { outline: 2px solid var(--turq); outline-offset: 2px; }
+
+  .hint { color: var(--dim); font-size: 12px; }
+  .ok { color: #7fd68a; font-size: 12px; }
+
+  .check { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 0.4rem; cursor: pointer; }
+  .check input { margin-top: 0.3rem; accent-color: var(--pink); }
+
+  .drop-zone {
+    border: 2px dashed var(--border);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.over { border-color: var(--turq); background: rgba(0, 240, 232, 0.03); }
+  .drop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop-zone .cta { color: var(--turq); font-size: 15px; margin-bottom: 0.3rem; }
+  .drop-zone .sub { color: var(--dim); font-size: 12px; }
+
+  .preview-area { margin-top: 1.5rem; }
+  .preview-area[hidden] { display: none; }
+  .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .preview-box { border: 1px solid var(--border); padding: 0.75rem; background: rgba(255,31,143,0.02); min-height: 160px; display: flex; flex-direction: column; }
+  .preview-box .box-label { color: var(--dim); font-size: 11px; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .preview-box .img-wrap { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .preview-box img { max-width: 100%; max-height: 240px; display: block; image-rendering: auto; }
+  .preview-box .info { color: var(--dim); font-size: 11px; margin-top: 0.5rem; }
+
+  .controls { border: 1px solid var(--border); padding: 1rem; background: rgba(0,0,0,0.3); }
+  .controls .row > * { flex: 1; min-width: 0; }
+  .lock-btn { flex: 0 0 auto !important; min-width: auto !important; padding: 0.45rem 0.6rem; font-size: 16px; line-height: 1; }
+  .lock-btn.locked { color: var(--turq); border-color: var(--turq); }
+
+  .size-row { display: flex; gap: 0.5rem; align-items: end; flex-wrap: wrap; }
+  .size-row .field { flex: 1; min-width: 100px; margin-bottom: 0; }
+
+  .presets { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .presets button { font-size: 11px; padding: 0.25rem 0.6rem; }
+
+  .quality-row { display: flex; gap: 1rem; align-items: center; }
+  .quality-row input[type="range"] { flex: 1; accent-color: var(--pink); }
+  .quality-row .val { color: var(--fg); font-size: 13px; min-width: 3ch; text-align: right; }
+
+  .action-row { margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  #status { font-size: 13px; }
+
+  .batch-list { margin-top: 1rem; }
+  .batch-list[hidden] { display: none; }
+  .batch-item { display: flex; gap: 0.75rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 13px; flex-wrap: wrap; }
+  .batch-item .name { color: var(--fg); flex: 1; min-width: 120px; word-break: break-all; }
+  .batch-item .meta { color: var(--dim); font-size: 12px; }
+  .batch-item .done { color: #7fd68a; }
+  .batch-item button { font-size: 12px; padding: 0.2rem 0.6rem; }
+
+  .footer { margin-top: 3rem; padding-top: 0.75rem; border-top: 1px solid var(--border); color: var(--dim); font-size: 12px; }
+  .footer a { color: var(--fg); text-decoration: none; }
+  .footer a:hover { color: var(--turq); }
+
+  @media (max-width: 560px) {
+    :root { --fg: #ececec; --dim: #b4b4b4; --border: #3a3a3a; }
+    body { font-size: 16px; }
+    .preview-grid { grid-template-columns: 1fr; }
+    .intro { font-size: 15px; }
+    .section-head { font-size: 15px; }
+    .field label, .label-text, .hint, .ok, .footer { font-size: 14px; }
+    input[type="number"], select, button { font-size: 16px; }
+    .check { font-size: 16px; }
+    .check input { width: 20px; height: 20px; margin-top: 0.15rem; flex-shrink: 0; }
+    .drop-zone .cta { font-size: 17px; }
+    .drop-zone .sub { font-size: 14px; }
+    .presets button { font-size: 13px; padding: 0.35rem 0.7rem; }
+    #status { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>image resizer</h1>
+  <p class="intro">Resize your images and strip hidden data (GPS, camera info). Everything runs in your browser — nothing is uploaded anywhere. Free, no tracking, no cookies.</p>
+
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" multiple>
+    <div class="cta">drop images here or click to choose</div>
+    <div class="sub">PNG, JPG or WebP — as many as you like</div>
+  </div>
+
+  <div class="preview-area" id="preview-area" hidden>
+
+    <h2 class="section-head">settings</h2>
+
+    <div class="controls">
+      <div class="field">
+        <span class="label-text">resize mode</span>
+        <select id="mode">
+          <option value="dimensions">by dimensions (px)</option>
+          <option value="percentage">by percentage</option>
+          <option value="longest">longest side (px)</option>
+          <option value="none">don't resize (strip data only)</option>
+        </select>
+      </div>
+
+      <div id="dims-controls">
+        <div class="size-row">
+          <div class="field">
+            <label for="width">width</label>
+            <input type="number" id="width" min="1" max="16000" placeholder="width">
+          </div>
+          <button type="button" class="ghost lock-btn locked" id="lock" title="Lock aspect ratio" aria-label="Lock aspect ratio">&#x1f512;</button>
+          <div class="field">
+            <label for="height">height</label>
+            <input type="number" id="height" min="1" max="16000" placeholder="height">
+          </div>
+        </div>
+        <div class="presets">
+          <button type="button" class="ghost" data-w="1200" data-h="1200">1200×1200</button>
+          <button type="button" class="ghost" data-w="1080" data-h="1080">1080×1080</button>
+          <button type="button" class="ghost" data-w="1920" data-h="1080">1920×1080</button>
+          <button type="button" class="ghost" data-w="800" data-h="800">800×800</button>
+          <button type="button" class="ghost" data-w="512" data-h="512">512×512</button>
+          <button type="button" class="ghost" data-w="150" data-h="150">150×150</button>
+        </div>
+      </div>
+
+      <div id="pct-controls" hidden>
+        <div class="field">
+          <label for="pct">scale percentage</label>
+          <div class="row">
+            <input type="number" id="pct" min="1" max="1000" value="50">
+            <span class="hint">%</span>
+          </div>
+        </div>
+        <div class="presets">
+          <button type="button" class="ghost" data-pct="75">75%</button>
+          <button type="button" class="ghost" data-pct="50">50%</button>
+          <button type="button" class="ghost" data-pct="25">25%</button>
+          <button type="button" class="ghost" data-pct="10">10%</button>
+        </div>
+      </div>
+
+      <div id="longest-controls" hidden>
+        <div class="field">
+          <label for="longest">longest side (px)</label>
+          <input type="number" id="longest" min="1" max="16000" value="1200">
+        </div>
+        <div class="presets">
+          <button type="button" class="ghost" data-long="2048">2048</button>
+          <button type="button" class="ghost" data-long="1200">1200</button>
+          <button type="button" class="ghost" data-long="800">800</button>
+          <button type="button" class="ghost" data-long="400">400</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <div class="field">
+          <span class="label-text">output format</span>
+          <select id="format">
+            <option value="same">same as original</option>
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+
+        <div class="field" id="quality-field">
+          <span class="label-text">quality</span>
+          <div class="quality-row">
+            <input type="range" id="quality" min="10" max="100" value="90" step="5">
+            <span class="val" id="quality-val">90</span>
+          </div>
+          <span class="hint">Lower = smaller file. Only affects JPG and WebP.</span>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="strip" checked>
+          <span>Strip hidden data (GPS, camera model, timestamps)</span>
+        </label>
+        <span class="hint">Resizing always writes new image data, so hidden data is removed. Untick this only if you're not resizing and want to keep the original file untouched.</span>
+      </div>
+    </div>
+
+    <h2 class="section-head">preview</h2>
+
+    <div class="preview-grid" id="preview-grid">
+      <div class="preview-box">
+        <div class="box-label">original</div>
+        <div class="img-wrap"><img id="preview-orig" alt="Original image"></div>
+        <div class="info" id="info-orig"></div>
+      </div>
+      <div class="preview-box">
+        <div class="box-label">result</div>
+        <div class="img-wrap"><img id="preview-result" alt="Resized image"></div>
+        <div class="info" id="info-result"></div>
+      </div>
+    </div>
+
+    <div class="batch-list" id="batch-list" hidden></div>
+
+    <div class="action-row">
+      <button type="button" id="download-btn" disabled>download</button>
+      <button type="button" id="download-all-btn" class="ghost" hidden>download all</button>
+      <button type="button" id="clear-btn" class="ghost">clear</button>
+      <span id="status"></span>
+    </div>
+  </div>
+
+  <div class="footer">
+    228 Zine tools · no trackers · <a href="https://228zine.com">228zine.com</a> · <a href="https://instagram.com/demon.bunny.x" target="_blank" rel="noopener noreferrer">@demon.bunny.x</a>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+/* ---- state ---- */
+let files = [];        // {file, img, origW, origH, origSize, resultBlob, resultUrl, name}
+let activeIdx = 0;
+let locked = true;
+let aspect = 1;
+
+/* ---- drop zone ---- */
+const zone = $('drop-zone');
+const fileInput = $('file-input');
+
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('over');
+  addFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+
+async function addFiles(list) {
+  const arr = [...list].filter(f => f.type.startsWith('image/'));
+  if (!arr.length) return;
+  for (const f of arr) {
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); } catch { URL.revokeObjectURL(url); continue; }
+    files.push({
+      file: f, img, origUrl: url,
+      origW: img.naturalWidth, origH: img.naturalHeight,
+      origSize: f.size, resultBlob: null, resultUrl: null,
+      name: f.name.replace(/\.[^.]+$/, '')
+    });
+  }
+  if (!files.length) return;
+  activeIdx = 0;
+  aspect = files[0].origW / files[0].origH;
+
+  if (!$('width').value && !$('height').value) {
+    $('width').value = files[0].origW;
+    $('height').value = files[0].origH;
+  }
+
+  $('preview-area').hidden = false;
+  showPreview();
+  processAll();
+}
+
+/* ---- mode switching ---- */
+$('mode').addEventListener('change', () => {
+  const m = $('mode').value;
+  $('dims-controls').hidden = m !== 'dimensions';
+  $('pct-controls').hidden = m !== 'percentage';
+  $('longest-controls').hidden = m !== 'longest';
+
+  if (m === 'none') {
+    $('strip').checked = true;
+    $('strip').disabled = true;
+  } else {
+    $('strip').disabled = false;
+  }
+  processAll();
+});
+
+/* ---- dimension inputs ---- */
+let updating = false;
+$('width').addEventListener('input', () => {
+  if (updating) return;
+  if (locked && files.length) {
+    updating = true;
+    $('height').value = Math.round(($('width').value || 0) / aspect) || '';
+    updating = false;
+  }
+  scheduleProcess();
+});
+$('height').addEventListener('input', () => {
+  if (updating) return;
+  if (locked && files.length) {
+    updating = true;
+    $('width').value = Math.round(($('height').value || 0) * aspect) || '';
+    updating = false;
+  }
+  scheduleProcess();
+});
+
+$('lock').addEventListener('click', () => {
+  locked = !locked;
+  $('lock').classList.toggle('locked', locked);
+  $('lock').innerHTML = locked ? '&#x1f512;' : '&#x1f513;';
+  if (locked && files.length) {
+    aspect = files[0].origW / files[0].origH;
+    if ($('width').value) {
+      $('height').value = Math.round($('width').value / aspect) || '';
+    }
+  }
+});
+
+/* ---- presets ---- */
+document.querySelectorAll('[data-w]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const w = +btn.dataset.w, h = +btn.dataset.h;
+    $('width').value = w;
+    if (locked && files.length) {
+      aspect = files[0].origW / files[0].origH;
+      $('height').value = Math.round(w / aspect);
+    } else {
+      $('height').value = h;
+    }
+    processAll();
+  });
+});
+document.querySelectorAll('[data-pct]').forEach(btn => {
+  btn.addEventListener('click', () => { $('pct').value = btn.dataset.pct; processAll(); });
+});
+document.querySelectorAll('[data-long]').forEach(btn => {
+  btn.addEventListener('click', () => { $('longest').value = btn.dataset.long; processAll(); });
+});
+
+/* ---- quality ---- */
+$('quality').addEventListener('input', () => {
+  $('quality-val').textContent = $('quality').value;
+  scheduleProcess();
+});
+
+/* ---- format / strip ---- */
+$('format').addEventListener('change', processAll);
+$('strip').addEventListener('change', processAll);
+
+/* ---- pct / longest ---- */
+$('pct').addEventListener('input', scheduleProcess);
+$('longest').addEventListener('input', scheduleProcess);
+
+/* ---- debounce ---- */
+let processTimer = 0;
+function scheduleProcess() {
+  clearTimeout(processTimer);
+  processTimer = setTimeout(processAll, 300);
+}
+
+/* ---- processing ---- */
+function getTargetSize(origW, origH) {
+  const mode = $('mode').value;
+  if (mode === 'none') return { w: origW, h: origH };
+  if (mode === 'percentage') {
+    const p = Math.max(1, +$('pct').value || 100) / 100;
+    return { w: Math.max(1, Math.round(origW * p)), h: Math.max(1, Math.round(origH * p)) };
+  }
+  if (mode === 'longest') {
+    const target = Math.max(1, +$('longest').value || origW);
+    const longest = Math.max(origW, origH);
+    if (target >= longest) return { w: origW, h: origH };
+    const scale = target / longest;
+    return { w: Math.max(1, Math.round(origW * scale)), h: Math.max(1, Math.round(origH * scale)) };
+  }
+  // dimensions
+  let w = +$('width').value || origW;
+  let h = +$('height').value || origH;
+  return { w: Math.max(1, Math.min(16000, w)), h: Math.max(1, Math.min(16000, h)) };
+}
+
+function getOutputType(orig) {
+  const sel = $('format').value;
+  if (sel !== 'same') return sel;
+  if (orig.type === 'image/png') return 'image/png';
+  if (orig.type === 'image/webp') return 'image/webp';
+  return 'image/jpeg';
+}
+
+function getExt(mime) {
+  if (mime === 'image/png') return 'png';
+  if (mime === 'image/webp') return 'webp';
+  return 'jpg';
+}
+
+async function processOne(entry) {
+  const mode = $('mode').value;
+  const strip = $('strip').checked;
+
+  // "don't resize" + "don't strip" = give back the original file
+  if (mode === 'none' && !strip) {
+    if (entry.resultUrl) URL.revokeObjectURL(entry.resultUrl);
+    entry.resultBlob = entry.file;
+    entry.resultUrl = entry.origUrl;
+    return;
+  }
+
+  const { w, h } = getTargetSize(entry.origW, entry.origH);
+  const outType = getOutputType(entry.file);
+  const q = (outType === 'image/png') ? undefined : (+$('quality').value || 90) / 100;
+
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(entry.img, 0, 0, w, h);
+
+  const blob = await new Promise(r => c.toBlob(r, outType, q));
+  if (entry.resultUrl && entry.resultUrl !== entry.origUrl) URL.revokeObjectURL(entry.resultUrl);
+  entry.resultBlob = blob;
+  entry.resultUrl = URL.createObjectURL(blob);
+}
+
+async function processAll() {
+  if (!files.length) return;
+  $('status').textContent = 'Working…';
+  $('download-btn').disabled = true;
+
+  for (const entry of files) {
+    await processOne(entry);
+  }
+
+  showPreview();
+  $('download-btn').disabled = false;
+  $('download-all-btn').hidden = files.length <= 1;
+  $('status').textContent = '';
+}
+
+/* ---- preview ---- */
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function showPreview() {
+  if (!files.length) return;
+  const entry = files[activeIdx];
+  $('preview-orig').src = entry.origUrl;
+  $('info-orig').textContent = `${entry.origW} × ${entry.origH}  ·  ${fmtSize(entry.origSize)}  ·  ${entry.file.type.split('/')[1].toUpperCase()}`;
+
+  if (entry.resultUrl) {
+    $('preview-result').src = entry.resultUrl;
+    const { w, h } = getTargetSize(entry.origW, entry.origH);
+    const size = entry.resultBlob ? entry.resultBlob.size : 0;
+    const saving = entry.origSize > 0 ? Math.round((1 - size / entry.origSize) * 100) : 0;
+    const savingText = saving > 0 ? `  ·  ${saving}% smaller` : saving < 0 ? `  ·  ${Math.abs(saving)}% larger` : '';
+    $('info-result').textContent = `${w} × ${h}  ·  ${fmtSize(size)}${savingText}`;
+  }
+
+  // batch list
+  if (files.length > 1) {
+    const list = $('batch-list');
+    list.hidden = false;
+    list.replaceChildren();
+    files.forEach((f, i) => {
+      const row = document.createElement('div');
+      row.className = 'batch-item';
+      const { w, h } = getTargetSize(f.origW, f.origH);
+      const rSize = f.resultBlob ? fmtSize(f.resultBlob.size) : '…';
+      row.innerHTML = `
+        <span class="name">${esc(f.file.name)}</span>
+        <span class="meta">${f.origW}×${f.origH} → ${w}×${h}</span>
+        <span class="meta">${fmtSize(f.origSize)} → ${rSize}</span>
+        ${f.resultBlob ? '<span class="done">✓</span>' : ''}
+      `;
+      row.style.cursor = 'pointer';
+      if (i === activeIdx) row.style.borderColor = 'var(--turq)';
+      row.addEventListener('click', () => { activeIdx = i; showPreview(); });
+      list.appendChild(row);
+    });
+  } else {
+    $('batch-list').hidden = true;
+  }
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+/* ---- download ---- */
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function outName(entry) {
+  const ext = getExt(getOutputType(entry.file));
+  return entry.name + '-resized.' + ext;
+}
+
+$('download-btn').addEventListener('click', () => {
+  const entry = files[activeIdx];
+  if (!entry || !entry.resultBlob) return;
+  downloadBlob(entry.resultBlob, outName(entry));
+});
+
+$('download-all-btn').addEventListener('click', () => {
+  files.forEach(entry => {
+    if (entry.resultBlob) downloadBlob(entry.resultBlob, outName(entry));
+  });
+});
+
+/* ---- clear ---- */
+$('clear-btn').addEventListener('click', () => {
+  files.forEach(f => {
+    if (f.origUrl) URL.revokeObjectURL(f.origUrl);
+    if (f.resultUrl && f.resultUrl !== f.origUrl) URL.revokeObjectURL(f.resultUrl);
+  });
+  files = [];
+  activeIdx = 0;
+  $('preview-area').hidden = true;
+  $('batch-list').hidden = true;
+  $('status').textContent = '';
+  $('width').value = '';
+  $('height').value = '';
+});
+</script>
+</body>
+</html>
