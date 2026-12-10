@@ -705,12 +705,10 @@ async function buildZip(entries) {
     const lv = new DataView(local.buffer);
     lv.setUint32(0, 0x04034b50, true);
     lv.setUint16(4, 20, true);
-    lv.setUint16(8, 0, true);
-    lv.setUint16(14, 0, true);
-    lv.setUint32(18, crc, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
     lv.setUint32(22, data.length, true);
-    lv.setUint32(26, data.length, true);
-    lv.setUint16(28, nameBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
     local.set(nameBytes, 30);
 
     const central = new Uint8Array(46 + nameBytes.length);
@@ -718,12 +716,10 @@ async function buildZip(entries) {
     cv.setUint32(0, 0x02014b50, true);
     cv.setUint16(4, 20, true);
     cv.setUint16(6, 20, true);
-    cv.setUint16(12, 0, true);
-    cv.setUint16(16, 0, true);
-    cv.setUint32(20, crc, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
     cv.setUint32(24, data.length, true);
-    cv.setUint32(28, data.length, true);
-    cv.setUint16(32, nameBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
     cv.setUint32(42, offset, true);
     central.set(nameBytes, 46);
 
